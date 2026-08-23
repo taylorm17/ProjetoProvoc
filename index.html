@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Laboratório de Campos Escalares</title>
+	<style>
+		:root {
+			--ink: #495fc5;  
+			--muted: #495fc5;
+			--paper: #f0bcff;
+			--panel: #fff7ff;
+			--line: #495fc5;
+			--green: #cb6ce6;
+			--green-dark: #d86ef6;
+			--coral: #cb6ce6;
+			--yellow: #f0bcff;
+			--shadow: 0 18px 45px rgba(32, 66, 219, 0.18);
+		}
+
+		* { box-sizing: border-box; }
+		body { margin: 0; color: var(--ink); background: var(--paper); font-family: 'Glacial Indifference', 'Trebuchet MS', sans-serif; }
+		button, input { font: inherit; }
+		.app { display: grid; min-height: 100vh; grid-template-columns: 280px 1fr; }
+
+		.sidebar { display: flex; flex-direction: column; padding: 30px 22px; color: #495fc5; background: var(--green-dark); }
+		.brand { display: flex; gap: 12px; align-items: center; margin-bottom: 62px; }
+		.brand-mark { display: grid; width: 40px; height: 40px; place-items: center; color: var(--green-dark); background: var(--yellow); border-radius: 12px 12px 12px 3px; font-size: 22px; font-weight: bold; }
+		.brand strong { display: block; font-family: 'Laries Script', 'Brush Script MT', cursive; font-size: 21px; letter-spacing: .04em; }
+		.brand span { display: block; margin-top: 3px; color: var(--ink); font: 11px/1.2 'More Sugar', 'Trebuchet MS', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+		.nav-label { margin: 0 0 13px 10px; color: var(--ink); font: 11px 'More Sugar', 'Trebuchet MS', sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+		.function-list { display: grid; gap: 8px; }
+		.function-button { display: grid; grid-template-columns: 35px 1fr; gap: 12px; align-items: center; padding: 13px 10px; border: 0; border-radius: 10px; color: #3255ee ; -webkit-text-stroke-width: 0.15px; /* Espessura da borda */
+        -webkit-text-stroke-color: black; /* Cor da borda */
+        background: transparent; text-align: left; cursor: pointer; transition: .2s ease; }
+		.function-button:hover { background: rgba(255,255,255,.08); color: #495fc5; }
+		.function-button.active { color: var(--green-dark); background: var(--yellow); }
+		.function-number { font: bold 12px 'Glacial Indifference', sans-serif; opacity: .75; }
+		.function-name { font-family: 'More Sugar', 'Trebuchet MS', sans-serif; font-size: 15px; -webkit-text-stroke-width: 0.3px; -webkit-text-stroke-color: black;}
+		.function-kind { display: block; margin-top: 4px; font: 11px 'Glacial Indifference', sans-serif; opacity: .7; -webkit-text-stroke-width: 0.15px; -webkit-text-stroke-color: black; }
+		.sidebar-note { margin-top: auto; padding: 18px 10px 0; border-top: 1px solid rgba(255,255,255,.35); color: var(--paper); font: 12px/1.6 'Glacial Indifference', sans-serif; }
+		.sidebar-note b { display: block; margin-bottom: 4px; color: white; font: 14px 'More Sugar', 'Trebuchet MS', sans-serif; }
+
+		main { max-width: 1400px; width: 100%; padding: 47px clamp(24px, 5vw, 76px); margin: 0 auto; }
+		.eyebrow { margin: 0 0 10px; color: var(--coral); font: bold 12px Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+		h1 { max-width: 720px; margin: 0; color: var(--ink); font-family: 'Laries Script', 'Brush Script MT', cursive; font-size: clamp(36px, 5vw, 66px); line-height: .98; font-weight: normal; }
+		.intro { max-width: 610px; margin: 22px 0 34px; color: var(--muted); font: 15px/1.6 'Glacial Indifference', 'Trebuchet MS', sans-serif; }
+		.workspace { display: grid; grid-template-columns: minmax(240px, 310px) minmax(0, 1fr); gap: 20px; align-items: start; }
+		.panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
+		.controls { padding: 23px; }
+		.controls h2 { margin: 0 0 7px; color: var(--ink); font: 24px 'More Sugar', 'Trebuchet MS', sans-serif; }
+		.formula { min-height: 49px; padding: 13px 14px; margin: 19px 0 25px; border-left: 3px solid var(--coral); color: var(--green-dark); background: #f8f4e9; font-size: 18px; line-height: 1.4; }
+		.field { margin-bottom: 15px; }
+		.field-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+		label { color: var(--muted); font: 12px 'Glacial Indifference', 'Trebuchet MS', sans-serif; }
+		output { color: var(--ink); font: bold 13px 'Glacial Indifference', sans-serif; }
+		input[type=range] { width: 100%; accent-color: var(--green); cursor: pointer; }
+		.range-ends { display: flex; justify-content: space-between; margin-top: 3px; color: #9aaba4; font: 10px Arial, sans-serif; }
+		.range-box { padding-top: 15px; margin-top: 20px; border-top: 1px solid var(--line); }
+		.range-box strong { display: block; margin-bottom: 9px; font-size: 14px; font-weight: normal; }
+		.range-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+		.range-inputs input { width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: white; }
+
+		.chart-panel { min-width: 0; padding: 17px 17px 13px; }
+		.chart-top { display: flex; justify-content: space-between; gap: 15px; align-items: start; padding: 4px 7px 14px; }
+		.chart-top h2 { margin: 0; color: var(--ink); font: 18px 'More Sugar', 'Trebuchet MS', sans-serif; }
+		.status { display: flex; gap: 6px; align-items: center; color: var(--muted); font: 11px 'Glacial Indifference', sans-serif; }
+		.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+		#plot { display: block; width: 100%; height: min(58vw, 500px); min-height: 320px; border-radius: 9px; background: #f7f7f2; }
+		.legend { display: flex; justify-content: space-between; align-items: center; padding: 12px 7px 0; color: var(--muted); font: 11px Arial, sans-serif; }
+		.legend-scale { display: flex; align-items: center; gap: 8px; }
+		.legend-line { display: flex; gap: 8px; align-items: center; color: var(--green); }
+		.legend-line i { display: block; width: 30px; height: 3px; border-radius: 2px; background: var(--coral); }
+		.readout { padding: 14px 7px 2px; margin-top: 9px; border-top: 1px solid var(--line); color: var(--muted); font: 12px Arial, sans-serif; }
+		.readout b { color: var(--ink); }
+		.chart-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 7px 14px; }
+		.tool-button, .play-button { padding: 8px 11px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: #fff; font: 11px 'Glacial Indifference', sans-serif; cursor: pointer; }
+		.tool-button.active, .play-button.active { border-color: var(--green); color: white; background: var(--green); }
+		.quantum-toggle { display: flex; gap: 7px; align-items: center; margin-left: auto; color: var(--muted); font: 11px 'Glacial Indifference', sans-serif; cursor: pointer; }
+		.quantum-toggle input { accent-color: var(--coral); }
+		.concept-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 22px 0 0; }
+		.concept { padding: 17px; border-top: 2px solid var(--yellow); background: rgba(255,253,248,.72); }
+		.concept h3 { margin: 0 0 7px; color: var(--ink); font: 16px 'More Sugar', 'Trebuchet MS', sans-serif; }
+		.concept p { margin: 0; color: var(--muted); font: 12px/1.55 'Glacial Indifference', sans-serif; }
+		.uncertainty-panel { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; padding: 24px; margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
+		.uncertainty-panel h2 { margin: 0 0 8px; color: var(--ink); font: 23px 'More Sugar', 'Trebuchet MS', sans-serif; }
+		.uncertainty-panel p { margin: 0; color: var(--muted); font: 13px/1.55 'Glacial Indifference', sans-serif; }
+		.uncertainty-formula { padding: 14px; margin-top: 16px; border-left: 3px solid var(--green); color: var(--ink); background: rgba(240,188,255,.5); font: 20px 'More Sugar', 'Trebuchet MS', sans-serif; }
+		.uncertainty-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; align-self: center; }
+		.uncertainty-value { padding: 15px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+		.uncertainty-value span { display: block; color: var(--muted); font: 11px 'Glacial Indifference', sans-serif; }
+		.uncertainty-value strong { display: block; margin-top: 7px; color: var(--ink); font: 19px 'More Sugar', 'Trebuchet MS', sans-serif; }
+		.uncertainty-result { grid-column: 1 / -1; padding-top: 13px; color: var(--ink); font: 12px 'Glacial Indifference', sans-serif; }
+		@media (max-width: 850px) {
+			.app { grid-template-columns: 1fr; }
+			.sidebar { padding: 20px; }
+			.brand { margin-bottom: 25px; }
+			.function-list { grid-template-columns: repeat(3, 1fr); }
+			.function-button { grid-template-columns: 1fr; gap: 5px; padding: 12px; }
+			.sidebar-note { display: none; }
+			main { padding: 34px 18px; }
+			.workspace { grid-template-columns: 1fr; }
+			.uncertainty-panel { grid-template-columns: 1fr; }
+		}
+		@media (max-width: 500px) {
+			.function-list { grid-template-columns: 1fr; }
+			.function-button { grid-template-columns: 25px 1fr; gap: 10px; }
+			#plot { min-height: 290px; }
+		}
+	</style>
+</head>
+<body>
+	<div class="app">
+		<aside class="sidebar">
+			<div class="brand"><div class="brand-mark">φ</div><div style="-webkit-text-stroke-width: 0.5px; -webkit-text-stroke-color: black;"><strong>Teoria De Quântica de Campos</strong><span>Campos para Teenagers</span></div></div>
+			<p class="nav-label" style=" color: #000000;">Escolha uma função</p>
+			<nav class="function-list" aria-label="Funções escalares">
+								<button class="function-button active" data-function="wave-square"><span class="function-number">01</span><span class="function-name">Tipo onda viajante<span class="function-kind">seno ao quadrado</span></span></button>
+								<button class="function-button" data-function="parabola"><span class="function-number">02</span><span class="function-name">Deslocamento parabólico<span class="function-kind">quadrática</span></span></button>
+								<button class="function-button" data-function="cubic"><span class="function-number">03</span><span class="function-name">Crescimento cúbico<span class="function-kind">polinomial</span></span></button>
+								<button class="function-button" data-function="packet"><span class="function-number">04</span><span class="function-name">Pacote de onda<span class="function-kind">localizado</span></span></button>
+			</nav>
+			<div class="sidebar-note"><b>Campo escalar</b>Uma grandeza que associa um único valor a cada ponto do espaço.</div>
+		</aside>
+
+		<main>
+			<p class="eyebrow">Exploração interativa · R² → R</p>
+			<h1 style="-webkit-text-stroke-width: 1px; -webkit-text-stroke-color: black;">Veja uma função ganhar forma.</h1>
+			<p class="intro">Escolha uma equação, altere o instante <em>t</em> e acompanhe a curva de Ψ ao longo da posição <em>x</em>.</p>
+			<section class="workspace">
+				<div class="panel controls">
+								<h2 id="function-title">Onda quadrática</h2>
+								<div class="formula" id="formula">Ψ(t, x) = [sen(2x - 3t)]²</div>
+					<div id="parameter-fields"></div>
+								<div class="range-box"><strong>Região observada em x</strong><div class="range-inputs"><label>x mínimo<input id="min-range" type="number" value="-5" step="1"></label><label>x máximo<input id="max-range" type="number" value="5" step="1"></label></div></div>
+				</div>
+				<div class="panel chart-panel">
+								<div class="chart-top"><h2 id="chart-title">Gráfico de Ψ(t, x)</h2><span class="status"><i class="status-dot"></i>curva atualizada</span></div>
+								<div class="chart-tools"><button class="tool-button active" data-view="amplitude">Amplitude Ψ</button><button class="tool-button" data-view="probability">Probabilidade |Ψ|²</button><button class="play-button" id="play-button">▶ Animar t</button><label class="quantum-toggle"><input id="superposition" type="checkbox"> superposição</label></div>
+					<canvas id="plot" aria-label="Gráfico do campo escalar"></canvas>
+								<div class="legend"><span>eixo horizontal: x</span><span class="legend-line"><i></i><span id="legend-label">Ψ(t, x)</span></span><span id="axis-label">eixo vertical: Ψ</span></div>
+								<div class="readout">Passe o cursor pela curva para consultar: <b id="readout">x = 0.0, Ψ = 0.0</b></div>
+				</div>
+			</section>
+			<section class="concept-strip" aria-label="Conceitos quânticos">
+				<article class="concept"><h3>Função de onda</h3><p>Ψ descreve o estado da onda. Aqui usamos sua parte real para que a evolução possa ser vista como uma curva.</p></article>
+				<article class="concept"><h3>Densidade de probabilidade</h3><p>|Ψ|² transforma a amplitude em uma distribuição positiva. A área da curva é normalizada no intervalo escolhido.</p></article>
+				<article class="concept"><h3>Superposição</h3><p>Duas ondas podem ser somadas. Os picos se reforçam e os vales podem se cancelar por interferência.</p></article>
+			</section>
+		</main>
+	</div>
+	<script>
+		const functions = {
+			'wave-square': { title: 'Onda quadrática', formula: () => 'Ψ(t, x) = [sen(2x - 3t)]²', params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }], calculate: (x, p) => Math.sin(2 * x - 3 * p.t) ** 2 },
+			parabola: { title: 'Deslocamento parabólico', formula: () => 'Ψ(t, x) = (x - 2t)²', params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }], calculate: (x, p) => (x - 2 * p.t) ** 2 },
+			cubic: { title: 'Crescimento cúbico', formula: () => 'Ψ(t, x) = [1 + (x + t)]³', params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }], calculate: (x, p) => (1 + x + p.t) ** 3 },
+			packet: { title: 'Pacote de onda', formula: (p) => `Ψ(t, x) = e^(-(x - ${p.x0.toFixed(1)})² / 2σ²) cos(kx - ωt)`, params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }, { key: 'x0', label: 'Posição central', min: -4, max: 4, value: 0, step: .1 }, { key: 'sigma', label: 'Largura σ', min: .3, max: 2, value: .9, step: .1 }, { key: 'k', label: 'Número de onda k', min: 1, max: 5, value: 3, step: .1 }], calculate: (x, p) => Math.exp(-((x - p.x0) ** 2) / (2 * p.sigma ** 2)) * Math.cos(p.k * x - 2 * p.t) }
+		};
+		const canvas = document.getElementById('plot');
+		const context = canvas.getContext('2d');
+		const state = { selected: 'wave-square', params: {}, view: 'amplitude', superposition: false, playing: false, animationFrame: null };
+		const parameterFields = document.getElementById('parameter-fields');
+
+		function resizeCanvas() { const ratio = window.devicePixelRatio || 1; const bounds = canvas.getBoundingClientRect(); canvas.width = bounds.width * ratio; canvas.height = bounds.height * ratio; context.setTransform(ratio, 0, 0, ratio, 0, 0); draw(); }
+		function colorFor(value, minimum, maximum) { const t = Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum || 1))); const stops = [[230,120,93],[243,201,105],[219,230,190],[85,169,154],[12,81,73]]; const position = t * (stops.length - 1); const index = Math.min(Math.floor(position), stops.length - 2); const mix = position - index; const a = stops[index]; const b = stops[index + 1]; return `rgb(${a.map((channel, i) => Math.round(channel + (b[i] - channel) * mix)).join(',')})`; }
+		function getValue(x) { return functions[state.selected].calculate(x, state.params); }
+		function draw() {
+			const width = canvas.clientWidth; const height = canvas.clientHeight; if (!width || !height) return;
+			const xMin = Number(document.getElementById('min-range').value); const xMax = Number(document.getElementById('max-range').value); const padding = { top: 24, right: 22, bottom: 38, left: 52 }; const plotWidth = width - padding.left - padding.right; const plotHeight = height - padding.top - padding.bottom; const samples = 240; const rawValues = [];
+			for (let index = 0; index <= samples; index++) { const x = xMin + (xMax - xMin) * index / samples; const base = getValue(x); const shifted = state.superposition ? getValue(x - 1.8) * .72 : 0; rawValues.push(base + shifted); }
+			const norm = Math.sqrt(rawValues.reduce((sum, value) => sum + value * value, 0) * (xMax - xMin) / samples) || 1; const values = state.view === 'probability' ? rawValues.map((value) => value * value / (norm * norm)) : rawValues;
+			let yMin = Math.min(...values); let yMax = Math.max(...values); if (yMin === yMax) { yMin -= 1; yMax += 1; } const margin = (yMax - yMin) * .12; yMin -= margin; yMax += margin;
+			const toCanvasX = (x) => padding.left + (x - xMin) / (xMax - xMin || 1) * plotWidth; const toCanvasY = (value) => padding.top + (yMax - value) / (yMax - yMin) * plotHeight;
+			context.clearRect(0, 0, width, height); context.fillStyle = '#f7f7f2'; context.fillRect(0, 0, width, height);
+			context.font = '11px Arial'; context.lineWidth = 1; context.strokeStyle = '#dce1d8'; context.fillStyle = '#72827d';
+			for (let tick = 0; tick <= 5; tick++) { const x = padding.left + plotWidth * tick / 5; const y = padding.top + plotHeight * tick / 5; context.beginPath(); context.moveTo(x, padding.top); context.lineTo(x, height - padding.bottom); context.moveTo(padding.left, y); context.lineTo(width - padding.right, y); context.stroke(); context.textAlign = 'center'; context.fillText((xMin + (xMax - xMin) * tick / 5).toFixed(1), x, height - 15); context.textAlign = 'right'; context.fillText((yMax - (yMax - yMin) * tick / 5).toFixed(1), padding.left - 9, y + 4); }
+			if (yMin < 0 && yMax > 0) { context.strokeStyle = '#a8b5af'; context.beginPath(); context.moveTo(padding.left, toCanvasY(0)); context.lineTo(width - padding.right, toCanvasY(0)); context.stroke(); }
+			context.strokeStyle = '#e6785d'; context.lineWidth = 3; context.lineJoin = 'round'; context.lineCap = 'round'; context.beginPath(); values.forEach((value, index) => { const x = toCanvasX(xMin + (xMax - xMin) * index / samples); const y = toCanvasY(value); if (index === 0) context.moveTo(x, y); else context.lineTo(x, y); }); context.stroke();
+			context.fillStyle = '#60706d'; context.textAlign = 'center'; context.fillText('posição x', padding.left + plotWidth / 2, height - 3); context.save(); context.translate(13, padding.top + plotHeight / 2); context.rotate(-Math.PI / 2); context.fillText(state.view === 'probability' ? '|Ψ|²' : 'Ψ(t, x)', 0, 0); context.restore();
+		}
+		function selectFunction(name) { state.selected = name; const definition = functions[name]; state.params = Object.fromEntries(definition.params.map((parameter) => [parameter.key, parameter.value])); document.querySelectorAll('.function-button').forEach((button) => button.classList.toggle('active', button.dataset.function === name)); document.getElementById('function-title').textContent = definition.title; document.getElementById('chart-title').textContent = `Gráfico de Ψ(t, x) · ${definition.title.toLowerCase()}`; parameterFields.innerHTML = definition.params.map((parameter) => `<div class="field"><div class="field-row"><label for="${parameter.key}">${parameter.label}</label><output id="${parameter.key}-output">${parameter.value.toFixed(1)}</output></div><input id="${parameter.key}" type="range" min="${parameter.min}" max="${parameter.max}" step="${parameter.step}" value="${parameter.value}"><div class="range-ends"><span>${parameter.min}</span><span>${parameter.max}</span></div></div>`).join(''); definition.params.forEach((parameter) => document.getElementById(parameter.key).addEventListener('input', updateParameter)); update(); }
+		function updateParameter(event) { const key = event.target.id; state.params[key] = Number(event.target.value); document.getElementById(`${key}-output`).textContent = state.params[key].toFixed(1); update(); }
+		function update() { document.getElementById('formula').textContent = functions[state.selected].formula(state.params); draw(); }
+		document.querySelectorAll('.function-button').forEach((button) => button.addEventListener('click', () => selectFunction(button.dataset.function)));
+		document.querySelectorAll('.tool-button').forEach((button) => button.addEventListener('click', () => { state.view = button.dataset.view; document.querySelectorAll('.tool-button').forEach((item) => item.classList.toggle('active', item === button)); document.getElementById('legend-label').textContent = state.view === 'probability' ? '|Ψ|² normalizada' : 'Ψ(t, x)'; document.getElementById('axis-label').textContent = state.view === 'probability' ? 'eixo vertical: probabilidade' : 'eixo vertical: Ψ'; document.getElementById('readout').textContent = state.view === 'probability' ? 'x = 0.0, |Ψ|² = 0.00' : 'x = 0.0, Ψ = 0.0'; draw(); }));
+		document.getElementById('superposition').addEventListener('change', (event) => { state.superposition = event.target.checked; draw(); });
+		document.getElementById('play-button').addEventListener('click', () => { state.playing = !state.playing; const button = document.getElementById('play-button'); button.classList.toggle('active', state.playing); button.textContent = state.playing ? 'Ⅱ Pausar t' : '▶ Animar t'; if (state.playing) animate(); });
+		function animate() { if (!state.playing) return; const slider = document.getElementById('t'); if (slider) { slider.value = Number(slider.value) >= Number(slider.max) ? slider.min : (Number(slider.value) + Number(slider.step)).toFixed(1); slider.dispatchEvent(new Event('input')); } state.animationFrame = requestAnimationFrame(animate); }
+		document.getElementById('min-range').addEventListener('input', update); document.getElementById('max-range').addEventListener('input', update); canvas.addEventListener('mousemove', (event) => { const bounds = canvas.getBoundingClientRect(); const min = Number(document.getElementById('min-range').value); const max = Number(document.getElementById('max-range').value); const x = min + (event.clientX - bounds.left) / bounds.width * (max - min); const raw = getValue(x) + (state.superposition ? getValue(x - 1.8) * .72 : 0); const samples = 240; const norm = Math.sqrt(Array.from({ length: samples + 1 }, (_, index) => { const sampleX = min + (max - min) * index / samples; const sample = getValue(sampleX) + (state.superposition ? getValue(sampleX - 1.8) * .72 : 0); return sample * sample; }).reduce((sum, value) => sum + value, 0) * (max - min) / samples) || 1; const readoutValue = state.view === 'probability' ? (raw * raw / (norm * norm)).toFixed(3) : raw.toFixed(2); document.getElementById('readout').textContent = `x = ${x.toFixed(1)}, ${state.view === 'probability' ? '|Ψ|²' : 'Ψ'} = ${readoutValue}`; });
+		window.addEventListener('resize', resizeCanvas); selectFunction('wave-square'); resizeCanvas();
+	</script>
+</body>
+</html>
