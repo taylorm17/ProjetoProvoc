@@ -132,7 +132,7 @@
 								<h2 id="function-title">Onda quadrática</h2>
 								<div class="formula" id="formula">Ψ(t, x) = [sen(2x - 3t)]²</div>
 					<div id="parameter-fields"></div>
-								<div class="range-box"><strong>Região observada em x</strong><div class="range-inputs"><label>x mínimo<input id="min-range" type="number" value="-5" step="1"></label><label>x máximo<input id="max-range" type="number" value="5" step="1"></label></div></div>
+								<div class="range-box"><strong>Região observada em x</strong><div class="range-inputs"><label>x mínimo<input id="min-range" type="number" value="-20" step="1"></label><label>x máximo<input id="max-range" type="number" value="20" step="1"></label></div></div>
 				</div>
 				<div class="panel chart-panel">
 								<div class="chart-top"><h2 id="chart-title">Gráfico de Ψ(t, x)</h2><span class="status"><i class="status-dot"></i>curva atualizada</span></div>
@@ -151,10 +151,10 @@
 	</div>
 	<script>
 		const functions = {
-			'wave-square': { title: 'Onda quadrática', formula: () => 'Ψ(t, x) = [sen(2x - 3t)]²', params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }], calculate: (x, p) => Math.sin(2 * x - 3 * p.t) ** 2 },
-			parabola: { title: 'Deslocamento parabólico', formula: () => 'Ψ(t, x) = (x - 2t)²', params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }], calculate: (x, p) => (x - 2 * p.t) ** 2 },
-			cubic: { title: 'Crescimento cúbico', formula: () => 'Ψ(t, x) = [1 + (x + t)]³', params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }], calculate: (x, p) => (1 + x + p.t) ** 3 },
-			packet: { title: 'Pacote de onda', formula: (p) => `Ψ(t, x) = e^(-(x - ${p.x0.toFixed(1)})² / 2σ²) cos(kx - ωt)`, params: [{ key: 't', label: 'Instante t', min: -5, max: 5, value: 0, step: .1 }, { key: 'x0', label: 'Posição central', min: -4, max: 4, value: 0, step: .1 }, { key: 'sigma', label: 'Largura σ', min: .3, max: 2, value: .9, step: .1 }, { key: 'k', label: 'Número de onda k', min: 1, max: 5, value: 3, step: .1 }], calculate: (x, p) => Math.exp(-((x - p.x0) ** 2) / (2 * p.sigma ** 2)) * Math.cos(p.k * x - 2 * p.t) }
+			'wave-square': { title: 'Onda quadrática', formula: () => 'Ψ(t, x) = [sen(2x - 3t)]²', params: [{ key: 't', label: 'Instante t', min: -20, max: 20, value: 0, step: .1 }], calculate: (x, p) => Math.sin(2 * x - 3 * p.t) ** 2 },
+			parabola: { title: 'Deslocamento parabólico', formula: () => 'Ψ(t, x) = (x - 2t)²', params: [{ key: 't', label: 'Instante t', min: -20, max: 20, value: 0, step: .1 }], calculate: (x, p) => (x - 2 * p.t) ** 2 },
+			cubic: { title: 'Crescimento cúbico', formula: () => 'Ψ(t, x) = [1 + (x + t)]³', params: [{ key: 't', label: 'Instante t', min: -20, max: 20, value: 0, step: .1 }], calculate: (x, p) => (1 + x + p.t) ** 3 },
+			packet: { title: 'Pacote de onda', formula: (p) => `Ψ(t, x) = e^(-(x - ${p.x0.toFixed(1)})² / 2σ²) cos(kx - ωt)`, params: [{ key: 't', label: 'Instante t', min: -20, max: 20, value: 0, step: .1 }, { key: 'x0', label: 'Posição central', min: -4, max: 4, value: 0, step: .1 }, { key: 'sigma', label: 'Largura σ', min: .3, max: 2, value: .9, step: .1 }, { key: 'k', label: 'Número de onda k', min: 1, max: 5, value: 3, step: .1 }], calculate: (x, p) => Math.exp(-((x - p.x0) ** 2) / (2 * p.sigma ** 2)) * Math.cos(p.k * x - 2 * p.t) }
 		};
 		const canvas = document.getElementById('plot');
 		const context = canvas.getContext('2d');
